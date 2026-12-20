@@ -7,7 +7,7 @@ export type ParsedSale = {
   items: SaleItem[];
   total: number | null;
   payment: "credit" | "paid" | "unknown";
-  missing: string[]; // what the app should ask the owner for
+  missing: string[]; // what the app should ask the owner for (items are optional)
 };
 
 // ---------- dictionaries (grow these as tests fail) ----------
@@ -24,6 +24,10 @@ const ITEM_ALIASES: Record<string, string[]> = {
   milk: ["doodh", "dudh", "milk", "दूध"],
   soap: ["sabun", "saabun", "soap", "साबुन", "साबण"],
   biscuit: ["biscuit", "biscuits", "बिस्किट"],
+  onion: ["kanda", "kande", "pyaaz", "pyaj", "onion", "onions", "कांदा", "कांदे", "प्याज"],
+  potato: ["aloo", "alu", "batata", "potato", "potatoes", "आलू", "बटाटा"],
+  egg: ["anda", "ande", "egg", "eggs", "अंडा", "अंडे"],
+  bread: ["bread", "ब्रेड"],
 };
 
 const UNIT_ALIASES: Record<string, string> = {
@@ -32,7 +36,9 @@ const UNIT_ALIASES: Record<string, string> = {
   gram: "g", grams: "g", gm: "g", ग्राम: "g", ग्रॅम: "g",
   packet: "packet", packets: "packet", pkt: "packet",
   पैकेट: "packet", पॅकेट: "packet", पाकीट: "packet",
-  litre: "l", liter: "l", litres: "l", liters: "l", ltr: "l", लीटर: "l", लिटर: "l",
+  // Chrome often writes "1 litre" as "1 l"
+  litre: "l", liter: "l", litres: "l", liters: "l", ltr: "l", lt: "l", lit: "l", l: "l",
+  लीटर: "l", लिटर: "l",
   dozen: "dozen", darjan: "dozen", दर्जन: "dozen",
   piece: "piece", pieces: "piece", pcs: "piece", pc: "piece", nag: "piece",
   पीस: "piece", नग: "piece",
@@ -45,17 +51,24 @@ const CUSTOMER_MARKERS = new Set([
 ]);
 // "customer Ramesh", "customer name is Ramesh", "ग्राहक रमेश"
 const CUSTOMER_WORDS = new Set(["customer", "grahak", "ग्राहक", "कस्टमर", "गिऱ्हाईक"]);
+// "give Vikas two kilo sugar"
+const GIVE_WORDS = new Set(["give", "gave", "giving"]);
 const NAME_FILLERS = new Set(["is", "name", "naam", "hai", "नाम", "है", "ka", "का", "ahe", "आहे"]);
 const SKIP_WORDS = new Set(["of", "ka", "ke", "ki", "चे", "का", "के", "की"]);
 const TOTAL_MARKERS = new Set(["total", "टोटल", "kul", "कुल", "ekun", "एकूण", "amount", "bill", "बिल"]);
 const CURRENCY = new Set(["rs", "rupaye", "rupaya", "rupees", "rupee", "rupye", "रुपये", "रुपए", "रुपया", "रू"]);
-const FILLERS = new Set(["is", "hai", "he", "है", "आहे", "rs", "rupaye", "rupees", "रुपये"]);
+const FILLERS = new Set(["payment", "पेमेंट", "amount", "is", "hai", "he", "है", "आहे", "rs", "rupaye", "rupees", "रुपये"]);
+// "उधर" (over there) is what Chrome often writes when the shopkeeper says "udhaar"
 const CREDIT_WORDS = new Set(["udhaar", "udhar", "udhari", "udaar", "credit", "khata", "khate",
-  "unpaid", "pending", "baaki", "उधार", "उधारी", "उधारीवर", "उधारीत", "उदार", "खाता", "खाते",
+  "unpaid", "pending", "later", "baaki", "उधार", "उधारी", "उधारीवर", "उधारीत", "उदार", "उधर", "खाता", "खाते",
   "क्रेडिट", "बाकी"]);
 const PAID_WORDS = new Set(["cash", "paid", "naghad", "nakad", "nakd", "upi", "gpay",
-  "phonepe", "online", "नकद", "नगद", "रोख", "कैश", "कॅश", "पेड"]);
+  "phonepe", "online", "rokh", "rokhi", "rokda", "नकद", "नगद", "रोख", "कैश", "कॅश", "पेड"]);
 const PAYMENT_WORDS = new Set(["payment", "पेमेंट", "पेमन्ट", "bhugtan", "भुगतान"]);
+// "payment is done", "payment received", "payment kar diya"
+const DONE_WORDS = new Set(["done", "completed", "complete", "received", "cleared", "settled",
+  "diya", "दिया", "gaya", "गया", "mila", "मिला", "hogaya", "झाले", "झालं"]);
+const PAYMENT_FILLERS = new Set(["is", "hai", "mode", "है", "ho", "kar", "हो", "कर"]);
 const NEGATIONS = new Set(["not", "no", "nahi", "नहीं", "नाही", "nahin"]);
 const STOP_WORDS = new Set(["and", "aur", "और", "व", "आणि", "on", "for", "total",
   "टोटल", "ekun", "एकूण", "kul", "कुल"]);
@@ -66,6 +79,8 @@ export function tokenize(input: string): string[] {
   return toAsciiDigits(input)
     .toLowerCase()
     .replace(/₹/g, " rs ")
+    // Chrome often hears "tea 1" as "T1"; split it back into "tea 1"
+    .replace(/\bt(\d+)\b/g, "tea $1")
     .replace(/(\d),(\d)/g, "$1$2")
     .replace(/(\d)(\p{L})/gu, "$1 $2")
     .split(/[^\p{L}\p{M}\p{N}.]+/u)
@@ -132,6 +147,7 @@ function isNameWord(tokens: string[], at: number) {
     !CUSTOMER_WORDS.has(w) &&
     !NAME_FILLERS.has(w) &&
     !CUSTOMER_MARKERS.has(w) &&
+    !GIVE_WORDS.has(w) &&
     !matchesAny(w, CREDIT_WORDS) &&
     !matchesAny(w, PAID_WORDS)
   );
@@ -139,6 +155,16 @@ function isNameWord(tokens: string[], at: number) {
 
 function unitOf(word: string | undefined): string | undefined {
   return word !== undefined && Object.hasOwn(UNIT_ALIASES, word) ? UNIT_ALIASES[word] : undefined;
+}
+
+// "Anita tai", "Rahul bhai", "Ganesh kaka" are the same customer as "Anita", "Rahul", "Ganesh".
+const HONORIFICS = new Set(["tai", "bhai", "bhau", "kaka", "kaki", "dada", "didi", "ji", "saheb",
+  "sahab", "madam", "sir", "aunty", "uncle", "mama", "mami",
+  "ताई", "भाई", "भाऊ", "काका", "काकी", "दादा", "दीदी", "जी", "साहेब", "साहब"]);
+
+function withoutHonorifics(words: string[]): string[] {
+  const kept = words.filter((w) => !HONORIFICS.has(w));
+  return kept.length > 0 ? kept : words;
 }
 
 function pretty(words: string[]) {
@@ -149,21 +175,27 @@ function pretty(words: string[]) {
 
 // ---------- parsing steps ----------
 
+// Reads up to two name words starting at `from`; marks them (and everything from `markFrom`) as used.
+function takeName(tokens: string[], used: boolean[], markFrom: number, from: number): string | null {
+  const name: string[] = [];
+  let k = from;
+  while (name.length < 2 && isNameWord(tokens, k)) {
+    name.push(tokens[k]);
+    k++;
+  }
+  if (!name.length) return null;
+  for (let x = markFrom; x < k; x++) used[x] = true;
+  return pretty(name);
+}
+
 function findCustomer(tokens: string[], used: boolean[]): string | null {
   // "customer Ramesh", "customer name is Ramesh", "ग्राहक रमेश"
   const c = tokens.findIndex((t) => CUSTOMER_WORDS.has(t));
   if (c >= 0) {
     let k = c + 1;
     while (NAME_FILLERS.has(tokens[k])) k++;
-    const name: string[] = [];
-    while (name.length < 2 && isNameWord(tokens, k)) {
-      name.push(tokens[k]);
-      k++;
-    }
-    if (name.length) {
-      for (let x = c; x < k; x++) used[x] = true;
-      return pretty(name);
-    }
+    const found = takeName(tokens, used, c, k);
+    if (found) return found;
   }
   // "Ramesh ko ...", "Ramesh la ...", "Ramesh is taking ..."
   for (let i = 1; i <= 3 && i < tokens.length; i++) {
@@ -173,21 +205,35 @@ function findCustomer(tokens: string[], used: boolean[]): string | null {
       let end = i;
       if (tokens[i] === "is" && (tokens[i + 1] === "taking" || tokens[i + 1] === "buying")) end = i + 1;
       for (let k = 0; k <= end; k++) used[k] = true;
-      return pretty(name);
+      return pretty(withoutHonorifics(name));
     }
   }
   // "... for Ramesh ..."
   const f = tokens.indexOf("for");
   if (f >= 0) {
-    const name: string[] = [];
-    let k = f + 1;
-    while (name.length < 2 && isNameWord(tokens, k)) {
-      name.push(tokens[k]);
-      k++;
-    }
-    if (name.length) {
-      for (let x = f; x < k; x++) used[x] = true;
-      return pretty(name);
+    const found = takeName(tokens, used, f, f + 1);
+    if (found) return found;
+  }
+  // "sold 2 kilo rice to Mahesh ...", "give Vikas two kilo sugar"
+  const t = tokens.findIndex(
+    (w, k) => (w === "to" || GIVE_WORDS.has(w)) && isNameWord(tokens, k + 1)
+  );
+  if (t >= 0) {
+    const found = takeName(tokens, used, t, t + 1);
+    if (found) return found;
+  }
+  // Marathi sticks the suffix to the name: "विजयला", "vijayla" (= Vijay la).
+  // Only used when nothing above matched and the sentence continues with a quantity or item.
+  const first = tokens[0];
+  if (first !== undefined && tokens.length > 1) {
+    const continues =
+      isNumberAt(tokens, 1) || unitOf(tokens[1]) !== undefined || matchItem(tokens, 1) !== undefined;
+    for (const [suffix, minBase] of [["ला", 2], ["la", 5]] as const) {
+      if (continues && first.endsWith(suffix) && first.length - suffix.length >= minBase) {
+        const base = first.slice(0, -suffix.length);
+        used[0] = true;
+        return pretty([base]);
+      }
     }
   }
   return null;
@@ -265,17 +311,33 @@ function findTotal(tokens: string[], used: boolean[]): number | null {
       if (n) return n.value;
     }
   }
+  // 4) "... for 120", "... for rs 120" (not "for 2 kg sugar")
+  for (let i = 0; i < tokens.length - 1; i++) {
+    if (tokens[i] !== "for") continue;
+    let j = i + 1;
+    if (CURRENCY.has(tokens[j])) j++;
+    if (used[j]) continue;
+    const n = parseNumber(tokens, j);
+    if (n && unitOf(tokens[n.next]) === undefined) return n.value;
+  }
   return null;
 }
 
 function findPayment(tokens: string[]): ParsedSale["payment"] {
-  // "payment is credit", "payment cash": the word right after "payment" decides
+  // "payment is credit", "payment cash", "payment is done", "payment not done"
   for (let i = 0; i < tokens.length; i++) {
     if (!PAYMENT_WORDS.has(tokens[i])) continue;
     let j = i + 1;
-    while (tokens[j] === "is" || tokens[j] === "hai" || tokens[j] === "mode" || tokens[j] === "है") j++;
-    if (matchesAny(tokens[j], CREDIT_WORDS)) return "credit";
-    if (matchesAny(tokens[j], PAID_WORDS)) return "paid";
+    while (PAYMENT_FILLERS.has(tokens[j])) j++;
+    let negated = false;
+    while (NEGATIONS.has(tokens[j])) {
+      negated = !negated;
+      j++;
+    }
+    if (matchesAny(tokens[j], CREDIT_WORDS)) return negated ? "paid" : "credit";
+    if (matchesAny(tokens[j], PAID_WORDS) || DONE_WORDS.has(tokens[j])) {
+      return negated ? "credit" : "paid";
+    }
   }
 
   let credit = false;
@@ -305,7 +367,6 @@ export function parseSale(input: string): ParsedSale {
 
   const missing: string[] = [];
   if (!customer) missing.push("customer");
-  if (items.length === 0) missing.push("items");
   if (total === null) missing.push("total");
   if (payment === "unknown") missing.push("payment");
 

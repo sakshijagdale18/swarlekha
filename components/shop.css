@@ -1,0 +1,827 @@
+/* Swarlekha look: a bahi-khata (the red cloth-bound ledger every kirana keeps).
+   Red cover, ivory pages with a double red margin line, blue-ink values,
+   rubber stamps for payment status. All classes start with sk- so nothing else is touched. */
+
+@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap");
+
+.sk-cover {
+  --cover: #7c1526;
+  --cover-deep: #5a0e1c;
+  --on-cover: #fff4dc;
+  --page: #fffdf5;
+  --text: #2b2226;
+  --muted: #6f6468;
+  --rule: #d9dff0;
+  --margin: #e7a3ab;
+  --ink: #1c2b6b;
+  --marigold: #f5a800;
+  --marigold-deep: #b87400;
+  --on-marigold: #2a1b00;
+  --credit: #a61e2e;
+  --paid: #1b7a4b;
+  --ai: #3a4fbf;
+  --ai-bg: #e8ecff;
+  --warn-bg: #fff0c7;
+  --warn-text: #5b3a00;
+
+  min-height: 100vh;
+  padding: 20px 16px 56px;
+  color: var(--on-cover);
+  font-family: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  background-color: var(--cover);
+  overflow-x: clip; /* a stamp mid-animation must never cause sideways scrolling */
+  /* faint cloth weave */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 4px);
+}
+
+.sk-cover *,
+.sk-cover *::before,
+.sk-cover *::after {
+  box-sizing: border-box;
+}
+
+.sk-cover :focus-visible {
+  outline: 3px solid #ffd36b;
+  outline-offset: 3px;
+}
+
+.sk-page :focus-visible {
+  outline-color: var(--ink);
+}
+
+.sk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- layout ---------- */
+
+.sk-app {
+  display: grid;
+  gap: 20px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.sk-left,
+.sk-right {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .sk-cover {
+    padding: 32px 32px 64px;
+  }
+  .sk-app {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+  .sk-topbar {
+    grid-column: 1 / -1;
+  }
+  .sk-right {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* ---------- top bar ---------- */
+
+.sk-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sk-brand {
+  margin: 0;
+  font-family: "Yatra One", "Mukta", serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--on-cover);
+}
+
+.sk-tagline {
+  margin: 2px 0 0;
+  font-size: 17px;
+  color: var(--on-cover);
+  opacity: 0.85;
+}
+
+.sk-topright {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.sk-shopname {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.sk-link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--on-cover);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- speaking stage ---------- */
+
+.sk-stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 8px 0 0;
+}
+
+.sk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sk-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sk-seg-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-cover);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.sk-seg-btn[aria-checked="true"] {
+  background: var(--page);
+  color: var(--cover);
+  font-weight: 700;
+}
+
+.sk-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--on-cover);
+  cursor: pointer;
+}
+
+.sk-icon-btn[aria-pressed="false"] {
+  opacity: 0.6;
+}
+
+.sk-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 156px;
+  height: 156px;
+  margin: 8px 0 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sk-mic-core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 4px solid #ffe2a0;
+  background: radial-gradient(circle at 35% 30%, #ffc233, var(--marigold) 60%, #e39600);
+  color: var(--on-marigold);
+  box-shadow: 0 8px 0 var(--marigold-deep), 0 20px 28px rgba(20, 0, 6, 0.4);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.sk-mic:active .sk-mic-core {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 var(--marigold-deep), 0 10px 16px rgba(20, 0, 6, 0.4);
+}
+
+.sk-mic-ring {
+  position: absolute;
+  inset: 8px;
+  border: 2px solid rgba(255, 226, 160, 0.7);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.sk-mic.is-live .sk-mic-ring {
+  animation: sk-pulse 1.8s ease-out infinite;
+}
+
+.sk-mic.is-live .sk-mic-ring-2 {
+  animation-delay: 0.9s;
+}
+
+@keyframes sk-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+.sk-bars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+}
+
+.sk-bars span {
+  width: 7px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--on-marigold);
+  transform-origin: center;
+  animation: sk-bar 0.9s ease-in-out infinite alternate;
+}
+
+.sk-bars span:nth-child(1) { animation-delay: -0.1s; }
+.sk-bars span:nth-child(2) { animation-delay: -0.5s; }
+.sk-bars span:nth-child(3) { animation-delay: -0.3s; }
+.sk-bars span:nth-child(4) { animation-delay: -0.7s; }
+.sk-bars span:nth-child(5) { animation-delay: -0.2s; }
+
+@keyframes sk-bar {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+
+.sk-status {
+  min-height: 30px;
+  margin: 0;
+  font-size: 19px;
+  text-align: center;
+}
+
+.sk-status.is-error {
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--credit);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.sk-slip {
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 6px solid var(--marigold);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1.4;
+  box-shadow: 0 6px 14px rgba(30, 0, 6, 0.3);
+}
+
+/* ---------- ledger pages ---------- */
+
+.sk-page {
+  position: relative;
+  min-width: 0;
+  padding: 16px 20px 20px 60px;
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--text);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 12px 26px rgba(30, 0, 6, 0.38), 0 2px 4px rgba(30, 0, 6, 0.25);
+}
+
+/* the double red margin line of a khata page */
+.sk-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40px;
+  width: 5px;
+  border-left: 1px solid var(--margin);
+  border-right: 1px solid var(--margin);
+}
+
+.sk-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sk-title {
+  margin: 0;
+  font-family: "Yatra One", "Mukta", serif;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.sk-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sk-engine.is-fast {
+  background: #e3f4ea;
+  color: var(--paid);
+}
+
+.sk-engine.is-ai {
+  background: var(--ai-bg);
+  color: var(--ai);
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sk-label {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.sk-value,
+.sk-item {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.sk-item {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.sk-value {
+  text-align: right;
+}
+
+.sk-new {
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.sk-row-total {
+  min-height: 72px;
+}
+
+.sk-amount {
+  color: var(--ink);
+  font-family: "Yatra One", "Mukta", serif;
+  font-size: 40px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-row-pay {
+  min-height: 72px;
+}
+
+.sk-missing {
+  border-bottom: 2px dashed var(--marigold-deep);
+  color: #8a5300;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.sk-faint {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.sk-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ai-bg);
+  color: var(--ai);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  vertical-align: middle;
+}
+
+/* rubber stamp */
+.sk-stamp {
+  display: inline-block;
+  padding: 0 14px;
+  border: 3px solid currentColor;
+  border-radius: 5px;
+  font-family: "Yatra One", "Mukta", serif;
+  font-size: 20px;
+  line-height: 36px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  mix-blend-mode: multiply;
+  animation: sk-stamp 0.28s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.sk-stamp.is-credit { color: var(--credit); }
+.sk-stamp.is-paid { color: var(--paid); }
+
+.sk-stamp-big {
+  font-size: 30px;
+  line-height: 52px;
+  padding: 0 22px;
+}
+
+@keyframes sk-stamp {
+  from { transform: scale(1.4) rotate(-14deg); opacity: 0; }
+  to { transform: scale(1) rotate(-6deg); opacity: 1; }
+}
+
+.sk-saved {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 10px;
+}
+
+/* notes */
+.sk-note {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 4px solid var(--marigold);
+  border-radius: 4px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+
+.sk-note.is-ai {
+  border-left-color: var(--ai);
+  background: var(--ai-bg);
+  color: #24338f;
+}
+
+.sk-note.is-muted {
+  border-left-color: #9a9296;
+  background: #efeceb;
+  color: var(--muted);
+}
+
+.sk-note.is-error {
+  border-left-color: var(--credit);
+  background: #fde8ea;
+  color: #7d1420;
+}
+
+.sk-note ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sk-shimmer {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0 6px;
+}
+
+.sk-shimmer span {
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ece7da 25%, #f8f4e8 50%, #ece7da 75%);
+  background-size: 200% 100%;
+  animation: sk-shine 1.2s linear infinite;
+}
+
+.sk-shimmer span:nth-child(2) { width: 70%; }
+.sk-shimmer span:nth-child(3) { width: 45%; }
+
+@keyframes sk-shine {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* buttons */
+.sk-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sk-actions-stack {
+  grid-template-columns: 1fr;
+}
+
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.sk-btn-primary {
+  background: var(--marigold);
+  color: var(--on-marigold);
+  box-shadow: 0 4px 0 var(--marigold-deep);
+}
+
+.sk-btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--marigold-deep);
+}
+
+.sk-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.sk-btn-ghost {
+  border-color: #c9c1c4;
+  background: transparent;
+  color: var(--text);
+}
+
+.sk-btn-wa {
+  background: var(--paid);
+  color: #fff;
+}
+
+.sk-btn-small {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+  background: var(--ink);
+  color: #fff;
+}
+
+/* empty states */
+.sk-empty {
+  padding: 18px 0 6px;
+  color: var(--muted);
+}
+
+.sk-empty p {
+  margin: 0 0 6px;
+}
+
+.sk-hint {
+  font-size: 15px;
+}
+
+.sk-example {
+  color: var(--ink);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* ---------- udhaar khata ---------- */
+
+.sk-owed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sk-owed-amount {
+  color: var(--credit);
+  font-family: "Yatra One", "Mukta", serif;
+  font-size: 34px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-owed-text {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.sk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-cust {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sk-cust-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sk-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fde7ad;
+  color: #6b4500;
+  font-family: "Yatra One", "Mukta", serif;
+  font-size: 20px;
+}
+
+.sk-cust-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.sk-cust-bal {
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-cust-bal.is-zero {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sk-cust-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 10px 0 0 52px;
+}
+
+.sk-receive {
+  display: flex;
+  flex: 1 1 200px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sk-receive .sk-input {
+  flex: 1 1 0;
+  width: 0; /* lets the box shrink on narrow phones */
+}
+
+.sk-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #b9b2c2;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.sk-remind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--paid);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.sk-settled {
+  margin: 4px 0 0 52px;
+  color: var(--paid);
+  font-size: 15px;
+}
+
+/* shop setup */
+.sk-setup {
+  display: grid;
+  gap: 14px;
+}
+
+.sk-sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sk-input-lg {
+  min-height: 54px;
+  font-size: 19px;
+}
+
+@media (max-width: 420px) {
+  .sk-page {
+    padding-left: 52px;
+    padding-right: 16px;
+  }
+  .sk-page::before {
+    left: 34px;
+  }
+  .sk-brand {
+    font-size: 30px;
+  }
+  .sk-amount {
+    font-size: 34px;
+  }
+  .sk-actions {
+    grid-template-columns: 1fr;
+  }
+  .sk-cust-actions,
+  .sk-settled {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-cover *,
+  .sk-cover *::before,
+  .sk-cover *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sk-mic.is-live .sk-mic-ring {
+    opacity: 0.6;
+  }
+  .sk-bars span:nth-child(odd) {
+    transform: scaleY(0.6);
+  }
+}

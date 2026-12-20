@@ -1,5 +1,6 @@
 // Turns spoken numbers (English, Hindi, Marathi; Latin or Devanagari) into values.
-// The Hindi/Marathi list is a STARTER SET. Add words here when a test fails.
+// Hindi 21-99 are all different words, so they are listed decade by decade below.
+// Spellings vary a lot in Latin letters. Add words here when a test fails.
 
 const DEVANAGARI_DIGITS = "०१२३४५६७८९";
 
@@ -21,6 +22,8 @@ const UNIT_WORDS: Record<string, number> = {
   pandrah: 15, solah: 16, satrah: 17, atharah: 18, unnis: 19,
   bees: 20, vees: 20, tees: 30, chalis: 40, pachas: 50, pannas: 50,
   saath: 60, sattar: 70, assi: 80, nabbe: 90,
+  // Marathi round numbers
+  vis: 20, tis: 30, ainshi: 80, navvad: 90,
   // Devanagari
   एक: 1, दो: 2, दोन: 2, तीन: 3, चार: 4, पाँच: 5, पांच: 5, पाच: 5,
   छह: 6, छे: 6, सहा: 6, सात: 7, आठ: 8, नौ: 9, नऊ: 9, दस: 10, दहा: 10,
@@ -29,16 +32,53 @@ const UNIT_WORDS: Record<string, number> = {
   अस्सी: 80, नब्बे: 90,
 };
 
+// Each list holds the words for x1, x2, ... x9 of that decade.
+function addDecade(base: number, words: string[]) {
+  words.forEach((w, i) => {
+    UNIT_WORDS[w] = base + i + 1;
+  });
+}
+
+// Hindi 21-99, Latin letters
+addDecade(20, ["ikkis", "baais", "teis", "chaubis", "pachchis", "chhabbis", "sattais", "atthais", "untees"]);
+addDecade(30, ["ikatees", "battees", "taintees", "chauntees", "paitees", "chhattees", "saintees", "adtees", "untalees"]);
+addDecade(40, ["iktalees", "bayalees", "taintalees", "chauvalees", "paintalees", "chiyalees", "saintalees", "adtalees", "unchaas"]);
+addDecade(50, ["ikyavan", "baavan", "tirpan", "chauvan", "pachpan", "chhappan", "sattavan", "atthavan", "unsath"]);
+addDecade(60, ["iksath", "baasath", "tirsath", "chausath", "paisath", "chhiyasath", "sadsath", "adsath", "unhattar"]);
+addDecade(70, ["ikhattar", "bahattar", "tihattar", "chauhattar", "pachattar", "chhihattar", "sattahattar", "athhattar", "unnasi"]);
+addDecade(80, ["ikyasi", "bayasi", "tirasi", "chaurasi", "pachasi", "chhiyasi", "sattasi", "atthasi", "navasi"]);
+addDecade(90, ["ikyanve", "baanve", "tiranve", "chauranve", "pachanve", "chhiyanve", "sattanve", "atthanve", "ninyanve"]);
+
+// Hindi 21-99, Devanagari
+addDecade(20, ["इक्कीस", "बाईस", "तेईस", "चौबीस", "पच्चीस", "छब्बीस", "सत्ताईस", "अट्ठाईस", "उनतीस"]);
+addDecade(30, ["इकतीस", "बत्तीस", "तैंतीस", "चौंतीस", "पैंतीस", "छत्तीस", "सैंतीस", "अड़तीस", "उनतालीस"]);
+addDecade(40, ["इकतालीस", "बयालीस", "तैंतालीस", "चौवालीस", "पैंतालीस", "छियालीस", "सैंतालीस", "अड़तालीस", "उनचास"]);
+addDecade(50, ["इक्यावन", "बावन", "तिरपन", "चौवन", "पचपन", "छप्पन", "सत्तावन", "अट्ठावन", "उनसठ"]);
+addDecade(60, ["इकसठ", "बासठ", "तिरसठ", "चौंसठ", "पैंसठ", "छियासठ", "सड़सठ", "अड़सठ", "उनहत्तर"]);
+addDecade(70, ["इकहत्तर", "बहत्तर", "तिहत्तर", "चौहत्तर", "पचहत्तर", "छिहत्तर", "सतहत्तर", "अठहत्तर", "उन्यासी"]);
+addDecade(80, ["इक्यासी", "बयासी", "तिरासी", "चौरासी", "पचासी", "छियासी", "सत्तासी", "अट्ठासी", "नवासी"]);
+addDecade(90, ["इक्यानवे", "बानवे", "तिरानवे", "चौरानवे", "पंचानवे", "छियानवे", "सत्तानवे", "अट्ठानवे", "निन्यानवे"]);
+
+// Marathi 21-39, Latin letters
+addDecade(20, ["ekvis", "bavis", "tevis", "chovis", "pachvis", "sabbis", "sattavis", "athravis", "ekonatis"]);
+addDecade(30, ["ekatis", "battis", "tettis", "chauttis", "pastis", "chhattis", "sadtis", "adtis", "ekonchalis"]);
+
+// Other common spellings
+Object.assign(UNIT_WORDS, {
+  pachis: 25, pacchis: 25, pachchees: 25, chaubees: 24, paintees: 35, pentis: 35,
+  pachaas: 50, paintalis: 45, pachhattar: 75, pachpaan: 55,
+});
+
 // Marathi joins number and "hundred" into one word: donshe = 200.
 const FUSED_HUNDREDS: Record<string, number> = {
-  donshe: 200, teenshe: 300, charshe: 400, pachshe: 500, sahashe: 600,
-  satshe: 700, aathshe: 800, navshe: 900,
+  donshe: 200, doneshe: 200, teenshe: 300, tinshe: 300, charshe: 400, pachshe: 500,
+  sahashe: 600, satshe: 700, aathshe: 800, navshe: 900,
   दोनशे: 200, तीनशे: 300, चारशे: 400, पाचशे: 500, सहाशे: 600,
   सातशे: 700, आठशे: 800, नऊशे: 900,
 };
 
 const SCALE_WORDS: Record<string, number> = {
-  sau: 100, hundred: 100, she: 100, सौ: 100, शे: 100, शंभर: 100,
+  sau: 100, hundred: 100, she: 100, shambhar: 100, सौ: 100, शे: 100, शंभर: 100,
   hazaar: 1000, hazar: 1000, thousand: 1000, हजार: 1000, हज़ार: 1000,
 };
 

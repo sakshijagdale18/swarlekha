@@ -75,6 +75,21 @@ const cases: [string, string, Expected][] = [
   ["'total is' is not a customer",
     "total is 220 sugar 2 kg",
     { customer: null, items: [["sugar", 2, "kg"]], total: 220, payment: "unknown" }],
+  ["Chrome hears 'tea 1' as 'T1'",
+    "customer Ramesh sugar 2 kg T1 packet total 220 payment cash",
+    { customer: "Ramesh", items: [["sugar", 2, "kg"], ["tea", 1, "packet"]], total: 220, payment: "paid" }],
+  ["'payment is done' means paid (real Chrome output)",
+    "Ramesh is taking 2 kg of sugar total payment is Rs 200 payment is done",
+    { customer: "Ramesh", items: [["sugar", 2, "kg"]], total: 200, payment: "paid" }],
+  ["'payment is not done' means credit",
+    "Ramesh is taking 2 kg sugar total 200 payment is not done",
+    { customer: "Ramesh", items: [["sugar", 2, "kg"]], total: 200, payment: "credit" }],
+  ["'payment later' means credit",
+    "Ramesh ko do kilo cheeni total 200 payment later",
+    { customer: "Ramesh", items: [["sugar", 2, "kg"]], total: 200, payment: "credit" }],
+  ["Hindi 'payment ho gaya'",
+    "Ramesh ko do kilo cheeni total 200 payment ho gaya",
+    { customer: "Ramesh", items: [["sugar", 2, "kg"]], total: 200, payment: "paid" }],
 ];
 
 describe("parseSale", () => {

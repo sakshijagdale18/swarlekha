@@ -1,0 +1,182 @@
+/* Login page. Reuses the bahi-khata tokens from shop.css (root must be .sk-cover). */
+.au-root {
+  display: grid;
+  align-items: center;
+  padding-top: 24px;
+}
+
+.au-shell {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+}
+
+.au-logo {
+  font-family: "Yatra One", "Mukta", sans-serif;
+  font-size: 30px;
+  color: var(--on-cover);
+  text-decoration: none;
+}
+
+.au-promise {
+  margin: 20px 0 4px;
+  font-family: "Yatra One", "Mukta", sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.15;
+}
+
+.au-deva {
+  margin: 0 0 18px;
+  font-family: "Yatra One", "Mukta", sans-serif;
+  font-size: 22px;
+  color: var(--marigold);
+}
+
+.au-points {
+  display: none; /* phones: keep the form first */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 10px;
+}
+
+.au-points li {
+  padding-left: 22px;
+  position: relative;
+}
+
+.au-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--marigold);
+}
+
+.au-card {
+  color: var(--text);
+}
+
+.au-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  background: #efe9dc;
+}
+
+.au-tab {
+  font-size: 16px;
+  padding: 0 6px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.au-tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.au-title {
+  margin: 0;
+  font-family: "Yatra One", "Mukta", sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.au-sub {
+  margin: 4px 0 18px;
+  color: var(--muted);
+}
+
+.au-form {
+  display: grid;
+  gap: 16px;
+}
+
+.au-field {
+  display: grid;
+  gap: 6px;
+}
+
+.au-label {
+  font-weight: 700;
+}
+
+.au-card .sk-input {
+  width: 100%;
+}
+
+.au-pass {
+  position: relative;
+  display: block;
+}
+
+.au-pass .sk-input {
+  padding-right: 76px;
+}
+
+.au-show {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.au-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.au-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.au-link {
+  border: 0;
+  background: none;
+  padding: 8px 4px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (min-width: 860px) {
+  .au-shell {
+    grid-template-columns: 1fr 440px;
+    gap: 64px;
+    align-items: center;
+  }
+  .au-points {
+    display: grid;
+  }
+}
